@@ -16,26 +16,26 @@
 <style>
 :root{
   --bg:#FCFBFE; --surface:#FFFFFF; --ink:#2A2440; --muted:#6E6880; --line:#E8E4F0;
-  --green:#2FAE66; --aqua:#22AACF; --pink:#E8609F; --purple:#8A5BD8; --red:#E0474C; --blue:#3566D6; --yellow:#F0B400;
+  --red:#E5484D; --orange:#F2842A; --yellow:#F2C12E; --mint:#3CC9A0; --aqua:#35B3E0; --purple:#9166DB; --lpink:#F5A8C6; --pink:#E85A9B;
   --total-bg:#2A2440; --total-ink:#FFFFFF;
   color-scheme:light;
   --focus:var(--pink);
   --soft:color-mix(in srgb, var(--c, var(--purple)) 10%, var(--surface));
-  --rainbow:linear-gradient(90deg, var(--green) 0 14.29%, var(--aqua) 14.29% 28.57%, var(--pink) 28.57% 42.86%, var(--purple) 42.86% 57.14%, var(--red) 57.14% 71.43%, var(--blue) 71.43% 85.71%, var(--yellow) 85.71% 100%);
+  --rainbow:linear-gradient(90deg, var(--red) 0 12.5%, var(--orange) 12.5% 25%, var(--yellow) 25% 37.5%, var(--mint) 37.5% 50%, var(--aqua) 50% 62.5%, var(--purple) 62.5% 75%, var(--lpink) 75% 87.5%, var(--pink) 87.5% 100%);
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#16131F; --surface:#211C2D; --ink:#F2EFFA; --muted:#A8A1BA; --line:#383048;
-    --green:#5CD18E; --aqua:#5FD0EC; --pink:#F59AC6; --purple:#B194F2; --red:#F27477; --blue:#7C9DF2; --yellow:#F7CE45;
+    --red:#F2777B; --orange:#F7A25E; --yellow:#F7D460; --mint:#6EDDBB; --aqua:#6CCBEE; --purple:#B394F0; --lpink:#F9C3D8; --pink:#F28BBB;
     --total-bg:#F2EFFA; --total-ink:#16131F;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#16131F; --surface:#211C2D; --ink:#F2EFFA; --muted:#A8A1BA; --line:#383048;
-  --green:#5CD18E; --aqua:#5FD0EC; --pink:#F59AC6; --purple:#B194F2; --red:#F27477; --blue:#7C9DF2; --yellow:#F7CE45;
+  --red:#F2777B; --orange:#F7A25E; --yellow:#F7D460; --mint:#6EDDBB; --aqua:#6CCBEE; --purple:#B394F0; --lpink:#F9C3D8; --pink:#F28BBB;
   --total-bg:#F2EFFA; --total-ink:#16131F;
   color-scheme:dark;
 }
@@ -47,7 +47,7 @@ body{
 }
 main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem calc(6rem + env(safe-area-inset-bottom,0px))}
 h1{font-size:1.6rem; font-weight:800; line-height:1.3; margin:0 0 .6rem}
-h1::after{content:""; display:block; height:6px; width:7rem; margin-top:.5rem; border-radius:3px; background:var(--rainbow)}
+h1::after{content:""; display:block; height:6px; width:8rem; margin-top:.5rem; border-radius:3px; background:var(--rainbow)}
 .event{color:var(--muted); font-size:.85rem; margin:0 0 1.5rem}
 
 .products{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
@@ -130,7 +130,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus); outline-off
 .notes{margin-top:2rem; font-size:.78rem; color:var(--muted); line-height:1.7}
 .notes h3{font-size:.85rem; color:var(--ink); margin:0 0 .3rem}
 .notes ul{margin:0; padding-left:1.1rem}
-.notes a{color:var(--blue)}
+.notes a{color:var(--purple)}
 @media (max-width:360px){ h1{font-size:1.35rem} .stepper button{min-width:2.3rem; height:2.3rem} }
 </style>
 </head>
@@ -175,8 +175,8 @@ const SITE = 'https://tami-1230.github.io/pandadragon-goods-sim/';
 const EVENT = 'なぎ卒業コンサート ぼくのたからもの 〜おっきな愛情でこの日を迎えられました〜';
 const M8 = ['おうすけ','たいが','なぎ','なるき','ぱっち','ホジン','ようた','りお'];
 const M5 = ['たいが','なぎ','なるき','ぱっち','ようた'];
-const COLORS = ['green','aqua','pink','purple','red','blue','yellow'];
-const HEX = {green:'#2FAE66', aqua:'#22AACF', pink:'#E8609F', purple:'#8A5BD8', red:'#E0474C', blue:'#3566D6', yellow:'#F0B400'};
+const COLORS = ['red','orange','yellow','mint','aqua','purple','lpink','pink'];
+const HEX = {red:'#E5484D', orange:'#F2842A', yellow:'#F2C12E', mint:'#3CC9A0', aqua:'#35B3E0', purple:'#9166DB', lpink:'#F5A8C6', pink:'#E85A9B'};
 
 const products = [
   {id:'set',      name:'なぎ卒業コンサート記念セット', short:'記念セット', price:8000, desc:'Tシャツ（XL）・トートバッグ・なぎらくがき2L写真'},
@@ -323,7 +323,7 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function rainbowBar(ctx, x, y, w, h) {
-  const s = w / 7;
+  const s = w / IMG.rainbow.length;
   IMG.rainbow.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + s * i, y, Math.ceil(s) + 1, h); });
 }
 function fit(ctx, text, weight, size, maxW) {
