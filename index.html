@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>グッズ購入シミュレーター｜なぎ卒業コンサート</title>
+<meta name="description" content="2027/1/4 なぎ卒業コンサートのグッズ購入シミュレーター。買いたいグッズの数を選ぶと、合計金額がわかります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tami-1230.github.io/pandadragon-goods-sim/">
+<meta property="og:title" content="グッズ購入シミュレーター｜なぎ卒業コンサート">
+<meta property="og:description" content="買いたいグッズの数を選ぶと、合計金額がわかります。トレカくじは10回単位でも追加できます。">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FCFBFE; --surface:#FFFFFF; --ink:#2A2440; --muted:#6E6880; --line:#E8E4F0;
+  --green:#2FAE66; --aqua:#22AACF; --pink:#E8609F; --purple:#8A5BD8; --red:#E0474C; --blue:#3566D6; --yellow:#F0B400;
+  --total-bg:#2A2440; --total-ink:#FFFFFF;
+  color-scheme:light;
+  --focus:var(--pink);
+  --soft:color-mix(in srgb, var(--c, var(--purple)) 10%, var(--surface));
+  --rainbow:linear-gradient(90deg, var(--green) 0 14.29%, var(--aqua) 14.29% 28.57%, var(--pink) 28.57% 42.86%, var(--purple) 42.86% 57.14%, var(--red) 57.14% 71.43%, var(--blue) 71.43% 85.71%, var(--yellow) 85.71% 100%);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16131F; --surface:#211C2D; --ink:#F2EFFA; --muted:#A8A1BA; --line:#383048;
+    --green:#5CD18E; --aqua:#5FD0EC; --pink:#F59AC6; --purple:#B194F2; --red:#F27477; --blue:#7C9DF2; --yellow:#F7CE45;
+    --total-bg:#F2EFFA; --total-ink:#16131F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16131F; --surface:#211C2D; --ink:#F2EFFA; --muted:#A8A1BA; --line:#383048;
+  --green:#5CD18E; --aqua:#5FD0EC; --pink:#F59AC6; --purple:#B194F2; --red:#F27477; --blue:#7C9DF2; --yellow:#F7CE45;
+  --total-bg:#F2EFFA; --total-ink:#16131F;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  line-height:1.6; -webkit-text-size-adjust:100%;
+}
+main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem calc(6rem + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.6rem; font-weight:800; line-height:1.3; margin:0 0 .6rem}
+h1::after{content:""; display:block; height:6px; width:7rem; margin-top:.5rem; border-radius:3px; background:var(--rainbow)}
+.event{color:var(--muted); font-size:.85rem; margin:0 0 1.5rem}
+
+.products{list-style:none; margin:0; padding:0; border-top:1px solid var(--line)}
+.product{padding:1rem .25rem 1rem .85rem; border-bottom:1px solid var(--line); border-left:5px solid var(--c)}
+.head{display:grid; grid-template-columns:1fr auto; gap:.15rem 1rem; align-items:center}
+.head h2{font-size:1rem; font-weight:700; margin:0; line-height:1.4}
+.meta{font-size:.75rem; color:var(--muted)}
+.meta b{color:var(--ink); font-weight:700; font-size:.85rem; margin-right:.4rem}
+.right{grid-column:2; grid-row:1 / span 2; display:flex; align-items:center; gap:.5rem}
+
+.stepper{display:flex; align-items:center; gap:.15rem}
+.stepper button{
+  min-width:2.6rem; height:2.6rem; border-radius:999px; border:1.5px solid var(--line); background:var(--surface);
+  color:var(--ink); font:inherit; font-size:1.25rem; font-weight:700; line-height:1; cursor:pointer;
+  display:grid; place-items:center; touch-action:manipulation; padding:0 .55rem;
+}
+.stepper button.ten{font-size:.8rem; min-width:2.9rem}
+.stepper button:hover:not(:disabled){border-color:var(--ink)}
+.stepper button:disabled{opacity:.3; cursor:default}
+.stepper output{min-width:2.2rem; text-align:center; font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums}
+.big .stepper output{min-width:3rem}
+.big .head{grid-template-columns:1fr}
+.big .right{grid-column:1; grid-row:auto; justify-content:flex-end; margin-top:.6rem}
+button:focus-visible,a:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+
+.toggle{
+  font:inherit; font-size:.85rem; font-weight:700; color:var(--ink); background:var(--soft);
+  border:1.5px solid color-mix(in srgb, var(--c) 35%, transparent); border-radius:999px; padding:.45rem .85rem; cursor:pointer;
+  display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap;
+}
+.toggle .q{font-variant-numeric:tabular-nums; font-weight:800}
+.toggle svg{transition:transform .2s}
+.toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.picked{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.4rem}
+.picked:empty,.picked[hidden]{display:none}
+.picked span{font-size:.72rem; font-weight:700; padding:.05rem .5rem; border-radius:.4rem; background:var(--soft); color:var(--ink)}
+.variants{display:grid; grid-template-columns:repeat(auto-fill,minmax(10rem,1fr)); gap:.45rem; margin-top:.75rem}
+.variants[hidden]{display:none}
+.variant{display:flex; align-items:center; justify-content:space-between; gap:.2rem; background:var(--soft); border-radius:.8rem; padding:.3rem .25rem .3rem .65rem}
+.variant span{flex:1 1 auto; min-width:0; font-size:.85rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere}
+.variant .stepper{flex:none}
+.variant .stepper button{min-width:2rem; height:2.2rem; font-size:1.05rem; padding:0}
+.variant .stepper output{min-width:1.4rem; font-size:1.1rem}
+
+.result{margin-top:1.75rem; background:var(--surface); border:1px solid var(--line); border-radius:1.25rem; padding:1.25rem; scroll-margin-top:1rem}
+.result h2{font-size:1rem; margin:0 0 .5rem}
+.lines{list-style:none; margin:0; padding:0}
+.lines li{display:grid; grid-template-columns:auto 1fr auto; gap:.6rem; align-items:baseline; padding:.45rem 0; border-bottom:1px dashed var(--line); font-size:.9rem}
+.lines li::before{content:""; width:.45rem; height:.9rem; border-radius:2px; background:var(--c); align-self:center}
+.lines .n{font-weight:800; font-variant-numeric:tabular-nums; margin-left:.3rem}
+.lines .yen{color:var(--muted); font-variant-numeric:tabular-nums; font-size:.85rem}
+.lines .empty{display:block; color:var(--muted); border:0}
+.lines .empty::before{display:none}
+
+.total{position:relative; overflow:hidden; margin-top:1rem; background:var(--total-bg); color:var(--total-ink); border-radius:.9rem; padding:1.25rem 1.1rem 1rem; display:flex; align-items:baseline; justify-content:space-between; gap:1rem}
+.total::before{content:""; position:absolute; inset:0 0 auto; height:6px; background:var(--rainbow)}
+.total span{font-size:.9rem; font-weight:700}
+.total strong{font-size:2rem; font-weight:800; font-variant-numeric:tabular-nums}
+.total strong small{font-size:1rem; margin-left:.15rem}
+
+.actions{display:flex; gap:.5rem; margin-top:1rem; flex-wrap:wrap}
+.actions button{flex:1 1 9rem; white-space:nowrap; font:inherit; font-weight:700; font-size:.9rem; padding:.75rem 1rem; border-radius:999px; cursor:pointer}
+.post{background:#D63A40; color:#FFFFFF; border:0}
+.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
+.ghost:hover{border-color:var(--ink)}
+.status{min-height:1.2rem; font-size:.8rem; color:var(--muted); margin:.5rem 0 0; text-align:center}
+
+.bar{
+  position:fixed; left:50%; bottom:calc(.75rem + env(safe-area-inset-bottom,0px)); transform:translateX(-50%);
+  width:calc(min(34rem, 100%) - 2rem); background:var(--total-bg); color:var(--total-ink);
+  border-radius:999px; padding:.55rem .6rem .55rem 1.2rem; display:flex; align-items:center; gap:.75rem;
+  box-shadow:0 8px 24px rgba(20,14,40,.22); transition:opacity .2s, transform .2s; z-index:10;
+}
+.bar.hide{opacity:0; pointer-events:none; transform:translate(-50%, 1rem)}
+.bar .cnt{font-size:.8rem; font-weight:700; opacity:.8}
+.bar strong{margin-left:auto; font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums}
+.bar a{background:var(--total-ink); color:var(--total-bg); text-decoration:none; font-weight:700; font-size:.8rem; padding:.45rem .8rem; border-radius:999px; white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.bar,.toggle svg{transition:none}}
+
+.notes{margin-top:2rem; font-size:.78rem; color:var(--muted); line-height:1.7}
+.notes h3{font-size:.85rem; color:var(--ink); margin:0 0 .3rem}
+.notes ul{margin:0; padding-left:1.1rem}
+.notes a{color:var(--blue)}
+@media (max-width:360px){ h1{font-size:1.35rem} .stepper button{min-width:2.3rem; height:2.3rem} }
+</style>
+</head>
+<body>
+<main>
+  <h1>グッズ購入シミュレーター</h1>
+  <p class="event">なぎ卒業コンサート ぼくのたからもの 〜おっきな愛情でこの日を迎えられました〜</p>
+
+  <ul class="products" id="products"></ul>
+
+  <section class="result" id="result" aria-live="polite">
+    <h2>購入予定</h2>
+    <ul class="lines" id="lines"></ul>
+    <div class="total"><span id="count">合計 0点</span><strong id="total">0<small>円</small></strong></div>
+    <div class="actions">
+      <button class="post" id="post" type="button">画像で保存</button>
+      <button class="ghost" id="copy" type="button">テキストでコピー</button>
+      <button class="ghost" id="reset" type="button">リセット</button>
+    </div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="notes">
+    <h3>ご注意</h3>
+    <ul>
+      <li>価格はすべて税込です。グッズ販売は当日10:00からで、終演後の販売はありません。</li>
+      <li>購入制限は公式から後日発表の予定です。発表後は制限に合わせて購入してください。</li>
+      <li>各グッズはなくなり次第販売終了です。トレカくじの賞は運次第です。</li>
+      <li>最新情報は<a href="https://pandadragon.jp/archives/8050" target="_blank" rel="noopener">公式サイト</a>で確認してください。</li>
+    </ul>
+  </section>
+</main>
+
+<div class="bar" id="bar" aria-hidden="true">
+  <span class="cnt" id="barCount">0点</span>
+  <strong id="barTotal">0円</strong>
+  <a href="#result" tabindex="-1">内訳を見る</a>
+</div>
+
+<script>
+const SITE = 'https://tami-1230.github.io/pandadragon-goods-sim/';
+const EVENT = 'なぎ卒業コンサート ぼくのたからもの 〜おっきな愛情でこの日を迎えられました〜';
+const M8 = ['おうすけ','たいが','なぎ','なるき','ぱっち','ホジン','ようた','りお'];
+const M5 = ['たいが','なぎ','なるき','ぱっち','ようた'];
+const COLORS = ['green','aqua','pink','purple','red','blue','yellow'];
+const HEX = {green:'#2FAE66', aqua:'#22AACF', pink:'#E8609F', purple:'#8A5BD8', red:'#E0474C', blue:'#3566D6', yellow:'#F0B400'};
+
+const products = [
+  {id:'set',      name:'なぎ卒業コンサート記念セット', short:'記念セット', price:8000, desc:'Tシャツ（XL）・トートバッグ・なぎらくがき2L写真'},
+  {id:'acLol',    name:'アクリルスタンド（Lots of Love衣装）', short:'アクスタ（Lots of Love）', price:1500, variants:M5},
+  {id:'acBest',   name:'アクリルスタンド（ベストアルバム衣装）', short:'アクスタ（ベスト）', price:1500, variants:M8},
+  {id:'acGroup',  name:'集合アクリルスタンド', short:'集合アクスタ', price:2500},
+  {id:'pair',     name:'ペアアクリルキーホルダー', short:'ペアキーホルダー', price:1500, variants:['なぎ×たいが','なぎ×なるき','なぎ×ぱっち','なぎ×ようた']},
+  {id:'uchiwa',   name:'ビッグうちわ（ベストアルバム衣装）', short:'ビッグうちわ', price:1000, variants:M8},
+  {id:'sticker',  name:'ランダムステッカー（パンダドラゴンちゃん）', short:'ランダムステッカー', price:500, unit:'回', desc:'全8種・ランダム'},
+  {id:'charm',    name:'ランダムアクリルチャーム（なぎ画伯作）', short:'ランダムチャーム', price:800, unit:'回', desc:'全9種・ランダム'},
+  {id:'rakugaki', name:'らくがき2L写真', short:'らくがき2L写真', price:500, variants:M8},
+  {id:'tcg',      name:'トレカくじ', short:'トレカくじ', price:500, unit:'回', desc:'全36種・特賞〜参加賞', big:true, max:999}
+];
+products.forEach((p, i) => { p.color = COLORS[i % COLORS.length]; p.max = p.max || 99; p.unit = p.unit || '点'; });
+
+const STORE = 'nagi-goods-sim-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { state = {}; }
+const get = k => Math.max(0, Number(state[k]) || 0);
+const yen = n => n.toLocaleString('ja-JP');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function stepper(key, label, max, big) {
+  const minus = big ? '<button type="button" class="ten" data-key="' + key + '" data-d="-10" aria-label="' + label + 'を10減らす">−10</button>' : '';
+  const plus  = big ? '<button type="button" class="ten" data-key="' + key + '" data-d="10" aria-label="' + label + 'を10増やす">＋10</button>' : '';
+  return '<div class="stepper">' + minus +
+    '<button type="button" data-key="' + key + '" data-d="-1" aria-label="' + label + 'を1減らす">−</button>' +
+    '<output data-out="' + key + '" aria-label="' + label + 'の数">0</output>' +
+    '<button type="button" data-key="' + key + '" data-d="1" aria-label="' + label + 'を1増やす">＋</button>' +
+    plus + '</div>';
+}
+
+const list = document.getElementById('products');
+products.forEach(p => {
+  const li = document.createElement('li');
+  li.className = 'product' + (p.big ? ' big' : '');
+  li.style.setProperty('--c', 'var(--' + p.color + ')');
+  const meta = '<div class="meta"><b>' + yen(p.price) + '円' + (p.unit === '回' ? '／回' : '') + '</b>' +
+    esc(p.desc || ('全' + (p.variants ? p.variants.length : 1) + '種')) + '</div>';
+  if (p.variants) {
+    li.innerHTML =
+      '<div class="head"><h2>' + esc(p.name) + '</h2>' + meta +
+        '<div class="right"><button type="button" class="toggle" aria-expanded="true" aria-controls="v-' + p.id + '" data-toggle="' + p.id + '">' +
+        '<span class="q" data-q="' + p.id + '">0</span>点<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
+        '<div class="picked" data-picked="' + p.id + '" hidden></div></div>' +
+      '<div class="variants" id="v-' + p.id + '">' +
+        p.variants.map((v, i) => '<div class="variant"><span>' + esc(v) + '</span>' + stepper(p.id + ':' + i, p.short + ' ' + v, p.max) + '</div>').join('') +
+      '</div>';
+  } else {
+    li.innerHTML = '<div class="head"><h2>' + esc(p.name) + '</h2>' + meta +
+      '<div class="right">' + stepper(p.id, p.short, p.max, p.big) + '</div></div>';
+  }
+  list.appendChild(li);
+});
+
+list.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open));
+    document.getElementById('v-' + t.dataset.toggle).hidden = !open;
+    document.querySelector('[data-picked="' + t.dataset.toggle + '"]').hidden = open;
+    return;
+  }
+  const b = e.target.closest('button[data-key]');
+  if (!b) return;
+  const key = b.dataset.key;
+  const p = products.find(x => x.id === key.split(':')[0]);
+  const v = Math.min(p.max, Math.max(0, get(key) + Number(b.dataset.d)));
+  if (v) state[key] = v; else delete state[key];
+  render();
+});
+
+function getLines() {
+  const lines = [];
+  products.forEach(p => {
+    if (p.variants) {
+      p.variants.forEach((v, i) => {
+        const n = get(p.id + ':' + i);
+        if (n) lines.push({label: p.short + ' ' + v, n, unit: p.unit, amount: n * p.price, color: p.color});
+      });
+    } else {
+      const n = get(p.id);
+      if (n) lines.push({label: p.short, n, unit: p.unit, amount: n * p.price, color: p.color});
+    }
+  });
+  return lines;
+}
+
+function summary(lines, count, total) {
+  let body = lines.slice(0, 3).map(l => l.label + ' ×' + l.n).join('\n');
+  if (lines.length > 3) body += '\nほか' + (lines.length - 3) + '件';
+  return 'なぎ卒業コンサート グッズ購入予定\n' + (lines.length ? body : '（未選択）') +
+    '\n合計' + count + '点 ' + yen(total) + '円';
+}
+
+function render() {
+  document.querySelectorAll('output[data-out]').forEach(o => {
+    const key = o.dataset.out, n = get(key);
+    const p = products.find(x => x.id === key.split(':')[0]);
+    o.textContent = n;
+    o.parentElement.querySelectorAll('button').forEach(b => {
+      const d = Number(b.dataset.d);
+      b.disabled = d < 0 ? n <= 0 : n >= p.max;
+    });
+  });
+  products.filter(p => p.variants).forEach(p => {
+    let q = 0; const chips = [];
+    p.variants.forEach((v, i) => { const n = get(p.id + ':' + i); q += n; if (n) chips.push('<span>' + esc(v) + ' ×' + n + '</span>'); });
+    document.querySelector('[data-q="' + p.id + '"]').textContent = q;
+    document.querySelector('[data-picked="' + p.id + '"]').innerHTML = chips.join('');
+  });
+
+  const lines = getLines();
+  const count = lines.reduce((s, l) => s + l.n, 0);
+  const total = lines.reduce((s, l) => s + l.amount, 0);
+  document.getElementById('lines').innerHTML = lines.length
+    ? lines.map(l => '<li style="--c:var(--' + l.color + ')"><span>' + esc(l.label) + '<span class="n">×' + l.n + '</span></span><span class="yen">' + yen(l.amount) + '円</span></li>').join('')
+    : '<li class="empty">まだ何も選ばれていません</li>';
+  document.getElementById('count').textContent = '合計 ' + count + '点';
+  document.getElementById('total').innerHTML = yen(total) + '<small>円</small>';
+  document.getElementById('barCount').textContent = count + '点';
+  document.getElementById('barTotal').textContent = yen(total) + '円';
+
+  window.__lines = lines; window.__count = count; window.__total = total;
+  window.__summary = summary(lines, count, total);
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  scheduleImage();
+}
+
+// 下部の合計バー：内訳が見えている間は隠す
+const bar = document.getElementById('bar');
+try {
+  new IntersectionObserver(es => es.forEach(en => bar.classList.toggle('hide', en.isIntersecting)), {threshold: .15})
+    .observe(document.getElementById('result'));
+} catch (e) {}
+
+// ===== 結果画像 =====
+const IMG = {bg:'#FCFBFE', surface:'#FFFFFF', ink:'#2A2440', muted:'#6E6880', line:'#E8E4F0', rainbow:Object.values(HEX)};
+const FONT = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif';
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function rainbowBar(ctx, x, y, w, h) {
+  const s = w / 7;
+  IMG.rainbow.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + s * i, y, Math.ceil(s) + 1, h); });
+}
+function fit(ctx, text, weight, size, maxW) {
+  let s = size;
+  do { ctx.font = weight + ' ' + s + 'px ' + FONT; s--; } while (ctx.measureText(text).width > maxW && s > 10);
+}
+
+async function drawImage() {
+  try { await Promise.all(['400','700','800'].map(w => document.fonts.load(w + ' 32px "M PLUS Rounded 1c"', 'グッズ'))); } catch (e) {}
+  const lines = window.__lines, count = window.__count, total = window.__total;
+  const cols = lines.length > 7 ? 2 : 1;
+  const perCol = Math.max(1, Math.ceil(lines.length / cols));
+  const rowH = 58, listTop = 196, colW = cols === 1 ? 1072 : 520;
+  const totalTop = listTop + perCol * rowH + 36;
+  const W = 1200, H = Math.max(675, totalTop + 118 + 76);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.textBaseline = 'alphabetic';
+
+  x.fillStyle = IMG.bg; x.fillRect(0, 0, W, H);
+  rainbowBar(x, 0, 0, W, 12);
+  x.fillStyle = IMG.ink; fit(x, 'グッズ購入シミュレーター', '800', 50, 1072); x.fillText('グッズ購入シミュレーター', 64, 98);
+  x.fillStyle = IMG.muted; fit(x, EVENT, '400', 24, 1072); x.fillText(EVENT, 64, 140);
+
+  x.lineWidth = 2;
+  if (!lines.length) {
+    x.fillStyle = IMG.muted; x.font = '700 26px ' + FONT; x.fillText('まだ何も選ばれていません', 64, listTop + 38);
+  }
+  lines.forEach((l, i) => {
+    const col = Math.floor(i / perCol), r = i % perCol;
+    const x0 = 64 + col * (colW + 32), y = listTop + r * rowH;
+    x.fillStyle = HEX[l.color]; rr(x, x0, y + 13, 7, rowH - 26, 3); x.fill();
+    x.fillStyle = IMG.ink; fit(x, l.label, '700', 25, colW - 230); x.fillText(l.label, x0 + 22, y + 38);
+    x.textAlign = 'right';
+    x.font = '800 28px ' + FONT; x.fillText('×' + l.n, x0 + colW - 128, y + 39);
+    x.font = '400 20px ' + FONT; x.fillStyle = IMG.muted; x.fillText(yen(l.amount) + '円', x0 + colW, y + 38);
+    x.textAlign = 'left';
+    x.strokeStyle = IMG.line; x.beginPath(); x.moveTo(x0, y + rowH); x.lineTo(x0 + colW, y + rowH); x.stroke();
+  });
+
+  const tx = 64, tw = 1072, th = 118;
+  x.save(); rr(x, tx, totalTop, tw, th, 20); x.clip();
+  x.fillStyle = IMG.ink; x.fillRect(tx, totalTop, tw, th); rainbowBar(x, tx, totalTop, tw, 8);
+  x.restore();
+  x.fillStyle = '#FFFFFF'; x.font = '700 26px ' + FONT; x.fillText('合計（税込）', tx + 32, totalTop + 74);
+  x.font = '700 24px ' + FONT; x.globalAlpha = .75; x.fillText(count + '点', tx + 210, totalTop + 74); x.globalAlpha = 1;
+  x.textAlign = 'right';
+  x.font = '800 58px ' + FONT; x.fillText(yen(total), tx + tw - 72, totalTop + 86);
+  x.font = '700 28px ' + FONT; x.fillText('円', tx + tw - 32, totalTop + 84);
+  x.textAlign = 'left';
+
+  x.fillStyle = IMG.muted; x.font = '400 20px ' + FONT;
+  x.fillText(SITE.replace('https://', '').replace(/\/$/, ''), 64, H - 36);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+
+let imgBlob = null, imgTimer = null, imgToken = 0;
+function scheduleImage() {
+  imgBlob = null; clearTimeout(imgTimer);
+  const token = ++imgToken;
+  imgTimer = setTimeout(async () => {
+    try { const b = await drawImage(); if (token === imgToken) imgBlob = b; } catch (e) {}
+  }, 200);
+}
+
+const status = document.getElementById('status');
+function say(msg, ms) {
+  status.textContent = msg;
+  if (ms) setTimeout(() => { if (status.textContent === msg) status.textContent = ''; }, ms);
+}
+function saveImage(blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'nagi-goods-sim.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.getElementById('post').addEventListener('click', async () => {
+  const text = window.__summary;
+  const intent = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE);
+  const blob = imgBlob;
+  const file = blob ? new File([blob], 'nagi-goods-sim.png', { type: 'image/png' }) : null;
+  const isPhone = window.matchMedia('(pointer: coarse)').matches;
+
+  if (isPhone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: text + '\n' + SITE }); }
+    catch (e) { if (e.name !== 'AbortError') { saveImage(blob); window.open(intent, '_blank'); } }
+    return;
+  }
+  let copied = null;
+  if (blob && navigator.clipboard && window.ClipboardItem) {
+    try { copied = navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); } catch (e) { copied = null; }
+  }
+  window.open(intent, '_blank');
+  if (copied) {
+    try { await copied; say('画像をコピーしました。投稿画面で貼り付け（Ctrl+V / ⌘V）してください', 8000); return; } catch (e) {}
+  }
+  if (blob) { saveImage(blob); say('画像を保存しました。投稿画面で添付してください', 8000); }
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = window.__lines;
+  const text = 'なぎ卒業コンサート グッズ購入予定\n' +
+    (lines.length ? lines.map(l => l.label + ' ×' + l.n + '（' + yen(l.amount) + '円）').join('\n') : '（未選択）') +
+    '\n合計' + window.__count + '点 ' + yen(window.__total) + '円';
+  try { await navigator.clipboard.writeText(text); say('内訳をコピーしました', 2500); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove(); say(ok ? '内訳をコピーしました' : 'コピーできませんでした', 2500);
+  }
+});
+
+// リセットは2回押しで確定（確認ダイアログが出ない環境でも動くように）
+let resetArmed = null;
+const resetBtn = document.getElementById('reset');
+resetBtn.addEventListener('click', () => {
+  if (Object.keys(state).length && !resetArmed) {
+    resetBtn.textContent = 'もう一度押すとリセット';
+    resetArmed = setTimeout(() => { resetArmed = null; resetBtn.textContent = 'リセット'; }, 3000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null; resetBtn.textContent = 'リセット';
+  state = {}; render(); say('リセットしました', 2000);
+});
+
+render();
+</script>
+</body>
+</html>
